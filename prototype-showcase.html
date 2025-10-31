@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>災害時医薬品情報共有サービス - プロトタイプ</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        .prototype-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .prototype-header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .prototype-header h1 {
+            color: #e60012;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .prototype-header p {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .screens-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+
+        .screen-container {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+            overflow: hidden;
+            transition: transform 0.3s ease;
+        }
+
+        .screen-container:hover {
+            transform: translateY(-5px);
+        }
+
+        .screen-header {
+            background: #e60012;
+            color: white;
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .screen-content {
+            padding: 20px;
+            min-height: 600px;
+        }
+
+        /* 通用样式 */
+        .nav-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #e60012;
+            color: white;
+            padding: 15px 20px;
+            margin: -20px -20px 20px -20px;
+        }
+
+        .nav-back, .nav-menu {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 1.2em;
+            cursor: pointer;
+            padding: 5px;
+        }
+
+        .nav-title {
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        .container {
+            padding: 0 20px;
+        }
+
+        .nav-tabs {
+            display: flex;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            overflow: hidden;
+        }
+
+        .nav-tab {
+            flex: 1;
+            padding: 12px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .nav-tab.active {
+            background: #e60012;
+            color: white;
+        }
+
+        .tab-content {
+            padding: 20px 0;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #e60012;
+            color: white;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .btn-sm {
+            padding: 6px 12px;
+            font-size: 0.8em;
+        }
+
+        .card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .card-header {
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .card-content {
+            padding: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #555;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+
+        .search-box {
+            position: relative;
+            margin-bottom: 15px;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 10px 40px 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.9em;
+        }
+
+        .search-box i {
+            position: absolute;
+            right: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #666;
+        }
+
+        .dashboard-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .stat-card i {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card h3 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .management-section {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .patient-info {
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-label {
+            font-weight: bold;
+            color: #555;
+        }
+
+        .medication-list {
+            margin-top: 20px;
+        }
+
+        .medication-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .medication-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .status-badge {
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .status-active {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .qr-code {
+            text-align: center;
+            margin: 20px 0;
+        }
+
+        .qr-code img {
+            max-width: 200px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+
+        .floating-qr-btn {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            background: #e60012;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5em;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: transform 0.3s;
+        }
+
+        .floating-qr-btn:hover {
+            transform: scale(1.1);
+        }
+
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            font-size: 1.5em;
+            cursor: pointer;
+            color: #666;
+        }
+
+        .modal-body {
+            padding: 20px;
+        }
+
+        .shelter-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .shelter-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .shelter-name {
+            font-weight: bold;
+        }
+
+        .update-info {
+            text-align: center;
+            color: #666;
+            font-size: 0.9em;
+            margin-top: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 6px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .screens-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .dashboard-stats {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="prototype-container">
+        <div class="prototype-header">
+            <h1><i class="fas fa-pills"></i> 災害時医薬品情報共有サービス</h1>
+            <p>Medication Information Sharing System - プロトタイプ</p>
+        </div>
+
+        <div class="screens-grid">
+            <!-- 登录页面 -->
+            <div class="screen-container">
+                <div class="screen-header">
+                    <i class="fas fa-sign-in-alt"></i> ログイン画面 (Login.js)
+                </div>
+                <div class="screen-content">
+                    <div style="text-align: center; padding: 40px 20px;">
+                        <div style="margin-bottom: 30px;">
+                            <i class="fas fa-pills" style="font-size: 3em; color: #e60012;"></i>
+                            <h2 style="margin-top: 15px; color: #333;">災害時医薬品情報共有サービス</h2>
+                            <p style="color: #666;">Medication Information Sharing System</p>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>ログイン</h3>
+                            </div>
+                            <div class="card-content">
+                                <div class="form-group">
+                                    <label>メールアドレス</label>
+                                    <input type="email" placeholder="example@email.com" />
+                                </div>
+                                <div class="form-group">
+                                    <label>パスワード</label>
+                                    <input type="password" placeholder="パスワードを入力" />
+                                </div>
+                                <button class="btn btn-primary" style="width: 100%; margin-top: 20px;">
+                                    <i class="fas fa-sign-in-alt"></i> ログイン
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <div style="margin-top: 20px; color: #666; font-size: 0.9em;">
+                            <p>テスト用アカウント:</p>
+                            <p>ユーザー: user1-01@example.com / user1-01pass</p>
+                            <p>管理者: admin1@example.com / admin1pass</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 用户个人页面 -->
+            <div class="screen-container">
+                <div class="screen-header">
+                    <i class="fas fa-user"></i> マイページ (MyPage.js)
+                </div>
+                <div class="screen-content">
+                    <div class="nav-bar">
+                        <button class="nav-back"><i class="fas fa-arrow-left"></i></button>
+                        <span class="nav-title">マイページ</span>
+                        <button class="nav-menu"><i class="fas fa-bars"></i></button>
+                    </div>
+
+                    <div class="container">
+                        <div class="nav-tabs">
+                            <button class="nav-tab active">基本情報</button>
+                            <button class="nav-tab">医薬品情報</button>
+                        </div>
+                        
+                        <div class="tab-content">
+                            <div class="patient-info">
+                                <div class="info-row">
+                                    <span class="info-label">氏名:</span>
+                                    <span class="info-value">田中 太郎</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">メールアドレス:</span>
+                                    <span class="info-value">user1-01@example.com</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">生年月日:</span>
+                                    <span class="info-value">1985年3月15日</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">血液型:</span>
+                                    <span class="info-value">A型</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">アレルギー:</span>
+                                    <span class="info-value">ペニシリン</span>
+                                </div>
+                                <div class="info-row">
+                                    <span class="info-label">基礎疾患:</span>
+                                    <span class="info-value">糖尿病</span>
+                                </div>
+                            </div>
+                            
+                            <div class="qr-code">
+                                <h4><i class="fas fa-qrcode"></i> 患者QRコード</h4>
+                                <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjIwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSIjZmZmIi8+PHRleHQgeD0iMTAwIiB5PSIxMDAiIGZvbnQtZmFtaWx5PSJBcmlhbCIgZm9udC1zaXplPSIxMiIgZmlsbD0iIzAwMCIgdGV4dC1hbmNob3I9Im1pZGRsZSI+UVLmlofku7Y8L3RleHQ+PC9zdmc+" alt="QR Code" />
+                                <button class="btn btn-primary btn-sm">
+                                    <i class="fas fa-download"></i> ダウンロード
+                                </button>
+                            </div>
+                            
+                            <div class="update-info">
+                                <i class="fas fa-clock"></i> 最終更新: 2024年1月15日 14:30
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="floating-qr-btn">
+                        <i class="fas fa-qrcode"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 管理员仪表板 -->
+            <div class="screen-container">
+                <div class="screen-header">
+                    <i class="fas fa-tachometer-alt"></i> 管理者ダッシュボード (AdminDashboard.js)
+                </div>
+                <div class="screen-content">
+                    <div class="nav-bar">
+                        <button class="nav-back"><i class="fas fa-arrow-left"></i></button>
+                        <span class="nav-title">管理者ダッシュボード</span>
+                        <button class="nav-menu"><i class="fas fa-bars"></i></button>
+                    </div>
+
+                    <div class="container">
+                        <div class="dashboard-stats">
+                            <div class="stat-card">
+                                <i class="fas fa-exclamation-triangle" style="color: #ffc107;"></i>
+                                <h3>3</h3>
+                                <p>在庫注意</p>
+                            </div>
+                            <div class="stat-card">
+                                <i class="fas fa-times-circle" style="color: #dc3545;"></i>
+                                <h3>2</h3>
+                                <p>在庫不足</p>
+                            </div>
+                        </div>
+                        
+                        <div class="management-section">
+                            <h3><i class="fas fa-cogs"></i> 管理機能</h3>
+                            
+                            <div class="action-buttons">
+                                <button class="btn btn-primary btn-sm">
+                                    <i class="fas fa-boxes"></i> 在庫管理
+                                </button>
+                            </div>
+
+                            <div style="margin-top: 20px;">
+                                <h4><i class="fas fa-building"></i> 避難所ネットワーク</h4>
+                                <p>連携避難所数: 3ヶ所</p>
+                                <p>主要避難所: 中央避難所</p>
+                                
+                                <div style="margin-top: 12px;">
+                                    <h5>附近避難所一覧:</h5>
+                                    <div style="padding: 8px; background: #f8f9fa; border-radius: 4px; margin-bottom: 4px; cursor: pointer;">
+                                        <strong>中央避難所</strong><br/>
+                                        東京都渋谷区... (薬品数: 4)
+                                    </div>
+                                    <div style="padding: 8px; background: #f8f9fa; border-radius: 4px; margin-bottom: 4px; cursor: pointer;">
+                                        <strong>東部避難所</strong><br/>
+                                        東京都新宿区... (薬品数: 3)
+                                    </div>
+                                    <div style="padding: 8px; background: #f8f9fa; border-radius: 4px; margin-bottom: 4px; cursor: pointer;">
+                                        <strong>西部避難所</strong><br/>
+                                        東京都中野区... (薬品数: 2)
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 库存管理页面 -->
+            <div class="screen-container">
+                <div class="screen-header">
+                    <i class="fas fa-boxes"></i> 在庫管理 (InventoryManagement.js)
+                </div>
+                <div class="screen-content">
+                    <div class="nav-bar">
+                        <button class="nav-back"><i class="fas fa-arrow-left"></i></button>
+                        <span class="nav-title">在庫管理</span>
+                        <button class="nav-menu"><i class="fas fa-bars"></i></button>
+                    </div>
+
+                    <div class="container">
+                        <div class="search-box">
+                            <input type="text" placeholder="薬品名で検索..." />
+                            <i class="fas fa-search"></i>
+                        </div>
+                        
+                        <div class="medication-list">
+                            <div class="medication-item">
+                                <div class="medication-header">
+                                    <h4>アモキシシリン 500mg</h4>
+                                    <span class="status-badge status-active">抗生物質</span>
+                                </div>
+                                <p><strong>在庫:</strong> 50個</p>
+                                <p><strong>最終更新:</strong> 2024年1月15日</p>
+                            </div>
+                            
+                            <div class="medication-item">
+                                <div class="medication-header">
+                                    <h4>メトホルミン 500mg</h4>
+                                    <span class="status-badge status-active">糖尿病薬</span>
+                                </div>
+                                <p><strong>在庫:</strong> 30個</p>
+                                <p><strong>最終更新:</strong> 2024年1月14日</p>
+                            </div>
+                            
+                            <div class="medication-item">
+                                <div class="medication-header">
+                                    <h4>アスピリン 100mg</h4>
+                                    <span class="status-badge status-active">解熱鎮痛剤</span>
+                                </div>
+                                <p><strong>在庫:</strong> 100個</p>
+                                <p><strong>最終更新:</strong> 2024年1月13日</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 系统设定页面 -->
+            <div class="screen-container">
+                <div class="screen-header">
+                    <i class="fas fa-cog"></i> システム設定 (Setup.js)
+                </div>
+                <div class="screen-content">
+                    <div class="nav-bar">
+                        <button class="nav-back"><i class="fas fa-arrow-left"></i></button>
+                        <span class="nav-title">システム設定</span>
+                        <div></div>
+                    </div>
+
+                    <div class="container">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3>設定画面</h3>
+                                <p>Settings</p>
+                            </div>
+                            <div class="card-content">
+                                <form class="form">
+                                    <div class="form-group">
+                                        <label>管理者名</label>
+                                        <input type="text" value="田中 管理者" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>連絡先</label>
+                                        <input type="tel" value="03-1234-5678" />
+                                    </div>
+                                    <div class="form-group">
+                                        <label>集計範囲（半径km）</label>
+                                        <input type="number" value="5" />
+                                    </div>
+                                    <div class="action-buttons">
+                                        <button type="submit" class="btn btn-primary">
+                                            設定保存
+                                        </button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 避难所详情模态框 -->
+            <div class="screen-container">
+                <div class="screen-header">
+                    <i class="fas fa-building"></i> 避難所詳細モーダル
+                </div>
+                <div class="screen-content">
+                    <div class="modal" style="position: relative; background: rgba(0,0,0,0.5);">
+                        <div class="modal-content">
+                            <div class="modal-header">
+                                <h3>中央避難所 - 在庫詳細</h3>
+                                <button class="close-btn">&times;</button>
+                            </div>
+                            <div class="modal-body">
+                                <div class="shelter-list">
+                                    <div class="shelter-item">
+                                        <div>
+                                            <span class="shelter-name">アモキシシリン 500mg</span>
+                                            <div style="font-size: 0.8em; color: #666; margin-top: 2px;">
+                                                在庫: 50個 | 住所: 東京都渋谷区... | 座標: 35.6762, 139.6503
+                                            </div>
+                                        </div>
+                                        <span style="font-size: 0.8em; background: #d4edda; color: #155724; padding: 2px 6px; border-radius: 12px;">
+                                            50個
+                                        </span>
+                                    </div>
+                                    <div class="shelter-item">
+                                        <div>
+                                            <span class="shelter-name">メトホルミン 500mg</span>
+                                            <div style="font-size: 0.8em; color: #666; margin-top: 2px;">
+                                                在庫: 30個 | 住所: 東京都渋谷区... | 座標: 35.6762, 139.6503
+                                            </div>
+                                        </div>
+                                        <span style="font-size: 0.8em; background: #fff3cd; color: #856404; padding: 2px 6px; border-radius: 12px;">
+                                            30個
+                                        </span>
+                                    </div>
+                                    <div class="shelter-item">
+                                        <div>
+                                            <span class="shelter-name">アスピリン 100mg</span>
+                                            <div style="font-size: 0.8em; color: #666; margin-top: 2px;">
+                                                在庫: 100個 | 住所: 東京都渋谷区... | 座標: 35.6762, 139.6503
+                                            </div>
+                                        </div>
+                                        <span style="font-size: 0.8em; background: #d4edda; color: #155724; padding: 2px 6px; border-radius: 12px;">
+                                            100個
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 功能说明 -->
+        <div class="card" style="margin-top: 40px;">
+            <div class="card-header">
+                <h3><i class="fas fa-info-circle"></i> システム機能説明</h3>
+            </div>
+            <div class="card-content">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+                    <div>
+                        <h4><i class="fas fa-user"></i> ユーザー機能</h4>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>個人情報の表示・管理</li>
+                            <li>医薬品情報の閲覧</li>
+                            <li>QRコードの生成・ダウンロード</li>
+                            <li>医療情報の検索・フィルタリング</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4><i class="fas fa-user-shield"></i> 管理者機能</h4>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>在庫状況の監視</li>
+                            <li>避難所ネットワークの管理</li>
+                            <li>在庫不足・注意の警告</li>
+                            <li>システム設定の管理</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4><i class="fas fa-database"></i> データ管理</h4>
+                        <ul style="margin-left: 20px; margin-top: 10px;">
+                            <li>リアルタイム在庫更新</li>
+                            <li>避難所間の情報共有</li>
+                            <li>医療情報の安全な保存</li>
+                            <li>API連携による自動同期</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html> 
